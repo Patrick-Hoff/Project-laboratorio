@@ -21,12 +21,12 @@ CREATE TABLE users (
   email VARCHAR(100) NOT NULL,
   password TEXT NOT NULL,
   isAdmin VARCHAR(1) DEFAULT NULL,
-  isActive enum(S, N) NOT NULL DEFAULT S,
+  isActive ENUM('S','N') NOT NULL DEFAULT 'S',
   profileImage VARCHAR(250) DEFAULT NULL,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
-INSERT INTO users (id, name, email, password, isAdmin, profileImage)
+INSERT INTO users (id, name, email, password, isAdmin, isActive, profileImage)
 VALUES
 (14, 'admin', 'admin@admin.com', '$2b$10$iNIHL2Q9QDoX3UUF6KexYekts6HVod69Fo6vzclbhDK3jKb/M3FZy', 'S', 'S', NULL);
 
@@ -51,7 +51,7 @@ CREATE TABLE exames (
   id INT NOT NULL AUTO_INCREMENT,
   cod VARCHAR(5) NOT NULL,
   nome VARCHAR(30) NOT NULL,
-  dupExame ENUM("S", "N") NOT NULL DEFAULT "S",
+  dupExame ENUM('S','N') NOT NULL DEFAULT 'S',
   PRIMARY KEY (id),
   UNIQUE KEY cod (cod)
 ) ENGINE=InnoDB;
@@ -69,10 +69,8 @@ CREATE TABLE IF NOT EXISTS `log` (
   KEY `idx_entidade` (`entidade_tipo`,`entidade_id`),
   KEY `idx_userid` (`userid`),
   KEY `idx_alteracao` (`alteracao`),
-
   CONSTRAINT `fk_log_user`
-  FOREIGN KEY (`userid`) REFERENCES `users` (`id`);
-
+    FOREIGN KEY (`userid`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
@@ -82,7 +80,7 @@ CREATE TABLE IF NOT EXISTS convenio (
   nome varchar(30) NOT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uk_codconvenio (cod)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ==============================
@@ -165,8 +163,12 @@ CREATE TABLE exame_convenio (
   valor decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY unique_exame_convenio (exame_id, convenio_id),
-  KEY fk_convenio (convenio_id)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  KEY fk_convenio (convenio_id),
+  CONSTRAINT fk_exameconvenio_convenio
+    FOREIGN KEY (convenio_id) REFERENCES convenio(id),
+  CONSTRAINT fk_exameconvenio_exame
+    FOREIGN KEY (exame_id) REFERENCES exames(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
