@@ -1,0 +1,21 @@
+# Arquivos que NÃO devem ir para dentro da imagem.
+# Funciona como o .gitignore, mas para o "COPY . ." do Dockerfile.
+
+# As dependências são instaladas dentro do container (npm ci)
+node_modules
+
+# Segredos nunca entram na imagem: são passados na hora de rodar
+.env
+
+# Uploads locais não fazem parte do código
+public/uploads
+
+# Lixo que não interessa ao container
+npm-debug.log*
+*.log
+.git
+.vscode
+.idea
+.DS_Store
+Dockerfile
+.dockerignore
