@@ -570,7 +570,7 @@ function Atendimento() {
 
     const handleUpdateStatus = async () => {
         try {
-            await axios.put('http://localhost:8081/exames_atendimento/status_lote', {
+            await api.put('/exames_atendimento/status_lote', {
                 status: novoStatus,
                 examesIds: selectedExames,
             });
