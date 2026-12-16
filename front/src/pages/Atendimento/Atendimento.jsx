@@ -14,6 +14,10 @@ import { FaDeleteLeft, FaFileInvoiceDollar } from "react-icons/fa6";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles.css';
 
+import { useCriarAtendimento } from '../../hooks/atendimentos/useCriarAtendimento';
+import { useEditarAtendimento } from '../../hooks/atendimentos/useEditarAtendimento';
+
+
 import { useDebounce } from 'use-debounce';
 
 import { formatarParaBRL, createCurrencyChangeHandler, formatarDataBR, formatarData } from '../../utils/formatters';
@@ -21,6 +25,7 @@ import { formatarParaBRL, createCurrencyChangeHandler, formatarDataBR, formatarD
 import pendente from '../../assets/Amostra/pendente.png'
 import recoleta from '../../assets/Amostra/recoleta.png'
 import recebida from '../../assets/Amostra/recebida.png'
+import { useDeletarAtendimento } from '../../hooks/atendimentos/useDeletarAtendimento';
 
 
 
@@ -134,6 +139,20 @@ function Atendimento() {
     // =========================
     const [atendimentoId, setAtendimentoId] = useState('');
 
+    // =========================
+    // CRIAR ATENDIMENTO
+    // =========================
+    const { mutate: criarAtendimento } = useCriarAtendimento();
+
+    // =========================
+    // CRIAR ATENDIMENTO
+    // =========================
+    const { mutate: deletarAtendimento } = useDeletarAtendimento();
+
+    // =========================
+    // EDITAR ATENDIMENTO
+    // =========================
+    const { mutate: editarAtendimento } = useEditarAtendimento();
 
     const carregarPacientes = async () => {
         try {
@@ -200,33 +219,47 @@ function Atendimento() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+
+            const novoAtendimento = {
+                paciente_id: paciente.id,
+                user: userData,
+                medico_id: medicoBusca.id,
+                convenio_id: convenioBusca.id
+            }
+
             if (!id) {
-                const res = await api.post('/atendimentos/add', {
-                    paciente_id: paciente.id,
-                    user: userData,
-                    medico_id: medicoBusca.id,
-                    convenio_id: convenioBusca.id
-                });
 
-                setAtendimentoId(res.data.insertId);
-
-                const novoId = res.data.insertId;
-
-                toast.success('Atendimento salvo com sucesso!');
-
-                navigate(`/atendimento/${novoId}`, { replace: true });
-
+                criarAtendimento(novoAtendimento, {
+                    onSuccess: (res) => {
+                        console.log('Retorno da API: ', res);
+                        toast.success('Atendimento salvo com sucesso!');
+                        setAtendimentoId(res.insertId);
+                        const novoId = res.insertId;
+                        navigate(`/atendimento/${novoId}`, { replace: true });
+                    }
+                })
             } else {
-                const edit = {
+
+                const atendimentoEditado = {
                     paciente_id: paciente.id,
                     user: userData,
                     medico_id: medicoBusca.id,
                     convenio_id: convenioBusca.id
                 }
 
-                const res = await api.put(`/atendimentos/${id}/edit`, edit)
-                toast.success('Atendimento Atualizado com sucesso!')
-                carregarExamesPaciente()
+                editarAtendimento({
+                    id,
+                    atendimento: atendimentoEditado
+                }, {
+                    onSuccess: (res) => {
+                        toast.success('Atendimento Atualizado com sucesso!')
+                    },
+
+                    onError: (err) => {
+                        console.log(err);
+                    }
+                })
+
             }
 
         } catch (err) {
@@ -470,14 +503,15 @@ function Atendimento() {
     }
 
     function handleDeleteAtendimento(id_att) {
-        api.delete(`/atendimentos/${id_att}/remove`)
-            .then(() => {
+        deletarAtendimento(id_att, {
+            onSuccess: () => {
                 navigate('/')
-            }).catch((error) => {
-                if (error.response.status == 500) {
+            }, onError: (error) => {
+                if(error.response.status === 500) {
                     toast.info('Não é possivel deletar atendimento que contenha exames cadastrados.')
                 }
-            })
+            }
+        })
     }
 
 
