@@ -1,48 +1,27 @@
-import { useEffect, useState } from 'react'
-import api from '../../services/api'
+import { useState } from 'react'
 import { BiSolidCommentEdit } from "react-icons/bi";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { formatarData } from '../../utils/formatters';
-
+import { useAtendimentos } from "../../hooks/atendimentos/useAtendimentos";
 import '../../styles/shared.css'
 
 function Home() {
-    const [atendimento, setAtendimento] = useState([])
     const [searchId, setSearchId] = useState('')
     const [searchNome, setSearchNome] = useState('')
-
     const [page, setPage] = useState(1)
-    const [total, setTotal] = useState(0)
 
     const navigate = useNavigate();
 
+    const {
+        data: resposta,
+        isLoading,
+        error: errorBuscarAtendimento
+    } = useAtendimentos({ page, limit: 5, searchId, searchNome });
 
-    const getAtendimento = async () => {
-        try {
-            const res = await api.get('/atendimentos', {
-                params: {
-                    page,
-                    limit: 5,
-                    searchId,
-                    searchNome,
-                }
-            })
-            setAtendimento(res.data.data)
-            setTotal(res.data.total)
-        } catch (error) {
-            console.log(error)
-        }
-    }
-
-    useEffect(() => {
-        setPage(1);
-    }, [searchId, searchId, searchNome]);
-
-
-    useEffect(() => {
-        getAtendimento()
-    }, [page, searchId, searchNome])
+    const atendimentos = resposta?.data ?? []
+    const total = resposta?.total ?? 0              // total vem da API
+    const totalPaginas = Math.ceil(total / 5) || 1  // AJUSTE: faltava o 1
 
     function nextPage() {
         setPage(prev => prev + 1)
@@ -73,7 +52,7 @@ function Home() {
                                     type="text"
                                     className='input-tabela input-id'
                                     placeholder='ID'
-                                    onChange={(e) => setSearchId(e.target.value)}
+                                    onChange={(e) => { setSearchId(e.target.value); setPage(1) }}
                                 />
                             </th>
                             <th>
@@ -81,20 +60,30 @@ function Home() {
                                     type="text"
                                     className='input-tabela input-nome'
                                     placeholder='Paciente'
-                                    onChange={(e) => setSearchNome(e.target.value)}
+                                    onChange={(e) => { setSearchNome(e.target.value); setPage(1) }}
                                 />
                             </th>
-                            <th>
-
-                            </th>
+                            <th></th>
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        {atendimento.length > 0 ? (
-                            atendimento.map((item, index) => (
+                        {isLoading ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: 'center' }}>
+                                    Carregando atendimentos...
+                                </td>
+                            </tr>
+                        ) : errorBuscarAtendimento ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: 'center' }}>
+                                    Erro ao carregar atendimentos: {errorBuscarAtendimento.message}
+                                </td>
+                            </tr>
+                        ) : total > 0 ? (   // AJUSTE: usa o total da API
+                            atendimentos.map((item) => (
                                 <tr
-                                    key={index}
+                                    key={item.atendimento_id}
                                     onDoubleClick={() => navigate(`/atendimento/${item.atendimento_id}`)}
                                 >
                                     <td>{item.atendimento_id}</td>
@@ -114,7 +103,6 @@ function Home() {
                                 </td>
                             </tr>
                         )}
-
                     </tbody>
                 </table>
 
@@ -123,10 +111,10 @@ function Home() {
                         className={`arrow ${page <= 1 ? 'disabled' : ''}`}
                         onClick={page <= 1 ? null : prevPage}
                     />
-                    <span>Página {page} de {Math.ceil(total / 5)}</span>
+                    <span>Página {page} de {totalPaginas}</span>
                     <FaArrowRight
-                        className={`arrow ${page >= Math.ceil(total / 5) ? 'disabled' : ''}`}
-                        onClick={page >= Math.ceil(total / 5) ? null : nextPage}
+                        className={`arrow ${page >= totalPaginas ? 'disabled' : ''}`}
+                        onClick={page >= totalPaginas ? null : nextPage}
                     />
                 </div>
             </div>
