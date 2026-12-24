@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import api from '../../services/api'
 
 import { BiSolidCommentEdit } from "react-icons/bi";
 import { FaDeleteLeft } from "react-icons/fa6";
