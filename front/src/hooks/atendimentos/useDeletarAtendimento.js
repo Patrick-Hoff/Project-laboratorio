@@ -1,16 +1,16 @@
 import api from "../../services/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-export function useDeletarExame() {
+export function useDeletarAtendimento() {
 
     const queryClient = useQueryClient();
 
     return useMutation({
 
-        mutationFn: async (id_exame) => {
+        mutationFn: async (id_att) => {
 
             const response = await api.delete(
-                `/exames/${id_exame}/remove`,
+                `/atendimentos/${id_att}/remove`,
                 {
                     withCredentials: true
                 }
@@ -21,7 +21,7 @@ export function useDeletarExame() {
 
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: ['exames']
+                queryKey: ['atendimentos']
             })
         }
     })

@@ -26,7 +26,7 @@ import pendente from '../../assets/Amostra/pendente.png'
 import recoleta from '../../assets/Amostra/recoleta.png'
 import recebida from '../../assets/Amostra/recebida.png'
 import { useDeletarAtendimento } from '../../hooks/atendimentos/useDeletarAtendimento';
-
+import { useDeletarExameAtt } from '../../hooks/atendimentos/useDeletarExameAtt';
 
 
 function Atendimento() {
@@ -145,7 +145,7 @@ function Atendimento() {
     const { mutate: criarAtendimento } = useCriarAtendimento();
 
     // =========================
-    // CRIAR ATENDIMENTO
+    // DELETAR ATENDIMENTO
     // =========================
     const { mutate: deletarAtendimento } = useDeletarAtendimento();
 
@@ -153,6 +153,12 @@ function Atendimento() {
     // EDITAR ATENDIMENTO
     // =========================
     const { mutate: editarAtendimento } = useEditarAtendimento();
+
+    // =========================
+    // DELETAR EXAME DO ATENDIMENTO
+    // =========================
+    const { mutate: deletarExameAtt } = useDeletarExameAtt();
+
 
     const carregarPacientes = async () => {
         try {
@@ -492,22 +498,23 @@ function Atendimento() {
 
 
     function handleDelete(id_primary) {
-        api.delete(`/exames_atendimento/${id_primary}/atendimento/${id}`)
-            .then(() => {
+        deletarExameAtt({id_primary, id}, {
+            onSuccess: () => {
                 toast.success('Exame deletado com sucesso!')
                 carregarExamesPaciente()
-            }).catch((error) => {
+            }, onError: (error) => {
                 toast.error('Não foi possivel excluir o exame!')
                 console.log(error)
-            })
+            }
+        })
     }
 
     function handleDeleteAtendimento(id_att) {
         deletarAtendimento(id_att, {
             onSuccess: () => {
-                navigate('/')
+                navigate('/atendimentos')
             }, onError: (error) => {
-                if(error.response.status === 500) {
+                if (error.response.status === 500) {
                     toast.info('Não é possivel deletar atendimento que contenha exames cadastrados.')
                 }
             }
