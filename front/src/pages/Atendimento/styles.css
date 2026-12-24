@@ -1,448 +1,409 @@
-/* /* Container principal com atendimento e pagamento lado a lado */
-.container-atendimento {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2rem;
+/* =========================================================
+   PÁGINA DE ATENDIMENTO
+   Tudo da página fica dentro de .container-atendimento para
+   não afetar outras telas. As classes dos modais ficam no
+   final, fora do escopo.
+========================================================= */
+
+/* ---------- Layout geral ---------- */
+.container.container-atendimento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+  max-width: 1400px; /* sobrescreve o .container do Bootstrap */
+  margin: 0 auto;
+  padding: 24px;
+  color: #1f2937;
 }
 
-/* Conteúdo da parte esquerda (formulários, exames, etc.) */
-.container-atendimento>div:first-child {
+.container-atendimento *,
+.container-atendimento *::before,
+.container-atendimento *::after {
+  box-sizing: border-box;
+}
+
+.container-atendimento .lado-esquerdo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Cartões ---------- */
+.container-atendimento .form-atendimento,
+.container-atendimento .pagamento-container {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Título ---------- */
+.container-atendimento .title-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.container-atendimento .titulo {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.container-atendimento .remove {
+  padding: 8px 16px;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.container-atendimento .remove:hover:not(:disabled) {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* ---------- Inputs ---------- */
+.container-atendimento input:where(:not([type="checkbox"], [type="radio"])),
+.container-atendimento select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.container-atendimento input:focus,
+.container-atendimento select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+.container-atendimento input[readonly] {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.container-atendimento input:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.container-atendimento label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+/* ---------- Formulário ---------- */
+.container-atendimento .form-atendimento {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+}
+
+.container-atendimento .linha-nome-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.container-atendimento .linha-nome-id .input-id {
+  width: 110px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.container-atendimento .linha-nome-id .input-nome {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.container-atendimento .search {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.container-atendimento .search:hover {
+  background: #0056b3;
+}
+
+.container-atendimento .linha-idade-data,
+.container-atendimento .container-idade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.container-atendimento .container-data {
+  width: 160px;
+}
+
+.container-atendimento .container-idade > div {
+  width: 80px;
+}
+
+/* ---------- Médico, convênio e botão ---------- */
+.container-atendimento .linha-medico-button {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.container-atendimento .linha-medico-button .container-autocomplete {
+  position: relative;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  column-gap: 8px;
+  align-content: start;
+}
+
+.container-atendimento .linha-medico-button .container-autocomplete label {
+  grid-column: 1 / -1;
+}
+
+/* !important vence o style={{ width }} que está no JSX */
+.container-atendimento .linha-medico-button .container-autocomplete input {
+  width: 100% !important;
+}
+
+.container-atendimento .linha-medico-button > div:last-child {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.container-atendimento .btn-submit,
+.container-atendimento .btn-baixa {
+  height: 42px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.container-atendimento .btn-submit {
+  background: #007bff;
+}
+
+.container-atendimento .btn-submit:hover:not(:disabled) {
+  background: #0056b3;
+}
+
+.container-atendimento button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Autocomplete ---------- */
+.container-atendimento .container-autocomplete {
+  position: relative;
+}
+
+.container-atendimento .dropdown-sugestoes {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.container-atendimento .item-sugestao {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.container-atendimento .item-sugestao:hover {
+  background: #eff6ff;
+}
+
+/* ---------- Barra "Adicionar Exame" ---------- */
+.container-atendimento .container-headbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+
+.container-atendimento .subtitulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.container-atendimento .listbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.container-atendimento .listbar li {
+  cursor: pointer;
+}
+
+.container-atendimento .iconPendente {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.container-atendimento #icon-dolar {
+  display: block;
+  font-size: 28px;
+  color: #16a34a;
+}
+
+/* ---------- Busca de exames ---------- */
+.container-atendimento .filtro-exames {
+  margin: 0;
+}
+
+.container-atendimento .filtro-exames .container-autocomplete {
+  display: flex;
+  gap: 8px;
+}
+
+.container-atendimento .filtro-exames .input-filtro-codigo {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.container-atendimento .filtro-exames .input-filtro-nome {
   flex: 1;
   min-width: 0;
 }
 
-/* Container da parte de pagamento */
-.pagamento-container {
-  width: 320px;
-  flex-shrink: 0;
-  background-color: #fff;
-  padding: 20px 30px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* ---------- Tabela de exames ---------- */
+.container-atendimento .lado-esquerdo > div:last-child {
+  overflow-x: auto;
 }
 
-.titulo {
-  margin-top: 0.5rem;
-  margin-bottom: 1rem;
-  color: #222;
-}
-
-.form-atendimento {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
-}
-
-.linha-nome-id {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.input-id {
-  width: 60px;
-  padding: 0.5rem;
-  font-size: 0.85rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.input-nome {
-  flex: 1;
-  padding: 0.5rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.input-padrao {
-  padding: 0.5rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.linha-idade-data {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: nowrap;
-}
-
-.container-data {
-  display: flex;
-  flex-direction: column;
-}
-
-.container-idade {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-}
-
-.container-idade div {
-  display: flex;
-  flex-direction: column;
-}
-
-.input-data {
-  width: 150px;
-  flex: unset;
-}
-
-.input-idade {
-  width: 50px;
-  flex: unset;
-  text-align: center;
-}
-
-.input-idade:focus,
-.input-data:focus {
-  outline: none;
-}
-
-.subtitulo {
-  margin-bottom: 1rem;
-  color: #222;
-}
-
-.filtro-exames {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.input-filtro-codigo {
-  flex: 1;
-  padding: 0.5rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.input-filtro-nome {
-  flex: 2;
-  padding: 0.5rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.tabela-exames {
+.container-atendimento .tabela-exames {
   width: 100%;
   border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.tabela-exames thead {
-  background-color: #007bff;
-  color: white;
-}
-
-.tabela-exames th,
-.tabela-exames td {
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  text-align: left;
-}
-
-.tabela-exames tbody tr:hover {
-  background-color: #f1f1f1;
-}
-
-@media (max-width: 600px) {
-  .container {
-    padding: 0 0.5rem;
-  }
-
-  .filtro-exames {
-    flex-direction: column;
-  }
-
-  .input-filtro-nome {
-    flex-grow: 1;
-  }
-}
-
-
-.search {
-  cursor: pointer;
-  font-size: 1.4rem;
-  transition: .2s;
-}
-
-.search:hover {
-  color: blue;
-}
-
-input:disabled {
-  cursor: not-allowed;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-.title-btn {
-  display: flex;
-  justify-content: space-around;
-  width: 100%;
-  align-items: center;
-}
-
-
-.remove {
-  top: 118px;
-  right: 190px;
-  background-color: #cc0000;
-  /* vermelho escuro elegante */
+.container-atendimento .tabela-exames th {
+  padding: 12px;
+  background: #007bff;
   color: #fff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.1s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.remove:hover {
-  background-color: #a30000;
-  /* vermelho mais escuro no hover */
-  transform: scale(1.02);
-}
-
-.remove:active {
-  background-color: #7a0000;
-  /* vermelho profundo no clique */
-  transform: scale(0.97);
-}
-
-.container-autocomplete {
-  position: relative;
-}
-
-.dropdown-sugestoes {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
-  background-color: white;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  z-index: 1000;
-  width: 300px;
-  max-height: 150px;
-  overflow-y: auto;
-  margin-top: 5px;
-}
-
-.item-sugestao {
-  padding: 8px;
-  cursor: pointer;
-}
-
-.item-sugestao:hover {
-  background-color: #f0f0f0;
-}
-
-.pagamento-container {
-  background-color: #fff;
-  padding: 20px 30px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  width: 280px;
-  /* z-index: 1000; */
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  height: 700px;
-}
-
-.pagamento-container>div {
-  flex: 1 1 200px;
-  display: flex;
-  flex-direction: column;
-}
-
-.btn-baixa {
-  padding: 12px 20px;
-  background-color: #28a745;
-  color: white;
-  font-weight: bold;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.btn-baixa:hover {
-  background-color: #218838;
-}
-
-.btn-baixa:disabled {
-  background-color: #a5d6a7;
-  cursor: not-allowed;
-}
-
-#error {
-  color: red;
-  font-size: 0.8rem;
-}
-
-.container-headbar {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 50px;
-}
-
-#icon-dolar {
-  font-size: 2rem;
-  cursor: pointer;
-  transition: transform 0.1s ease;
-}
-
-#icon-dolar:hover {
-  transform: scale(1.1);
-}
-
-
-/*  */
-
-.linha-medico-button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.container-input {
-  width: 38%;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.container-input label {
-  width: 100%;
-}
-
-.container-input input {
-  padding: 0.3rem;
-  font-size: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  margin: 5px 10px 0 0;
-}
-
-.btn-submit {
-  padding: 0.5rem 1.4rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  width: 180px auto;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 1rem;
-  height: 37px auto;
-  margin-top: 25px;
-  transition: background-color 0.3s ease;
-}
-
-
-.btn-submit:hover {
-  background-color: #0056b3;
-}
-
-.listbar {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.listbar li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.iconPendente {
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-}
-
-.iconPendente:hover {
-  transform: scale(1.1);
-  transition: transform 0.2s ease;
-}
-
-
-
-/*Modal status de amostra pendente  */
-
-.modal-coleta {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-/* TABELA */
-.table-coleta {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  
-}
-
-.table-coleta thead {
-  background: #d1d5db;
-}
-
-.table-coleta th {
   text-align: left;
-  padding: 10px;
-  font-weight: 600;
 }
 
-.table-coleta td {
-  padding: 10px;
+.container-atendimento .tabela-exames td {
+  padding: 8px 12px;
   border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
 }
 
-/* checkbox coluna pequena */
-.col-check {
-  width: 40px;
-  height: 40px;
-  text-align: center;
-}
-
-.col-check input[type="checkbox"] {
-  transform: scale(1.7);
-}
-
-/* linhas mais “clean” */
-.table-coleta tbody tr:hover {
+.container-atendimento .tabela-exames tbody tr:hover {
   background: #f9fafb;
 }
 
-/* STATUS */
-.status-box {
-  margin-top: 10px;
+/* o .icon global usa flex, o que desalinha a célula */
+.container-atendimento .tabela-exames td.icon {
+  display: table-cell;
 }
 
-.status-box p {
-  font-weight: 600;
-  margin-bottom: 8px;
+.container-atendimento .iconRemove svg {
+  color: #dc2626;
+  cursor: pointer;
+}
+
+/* ---------- Pagamento ---------- */
+.container-atendimento .pagamento-container {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.container-atendimento .pagamento-container h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.container-atendimento .pagamento-container .form-group {
+  margin: 0;
+}
+
+.container-atendimento #error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #dc2626;
+}
+
+.container-atendimento .btn-baixa {
+  width: 100%;
+  background: #16a34a;
+}
+
+.container-atendimento .btn-baixa:hover:not(:disabled) {
+  background: #15803d;
+}
+
+/* ---------- Modal de status dos exames ---------- */
+.table-coleta {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-coleta th,
+.table-coleta td {
+  padding: 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table-coleta .col-check {
+  width: 48px;
+  text-align: center;
+}
+
+.status-box {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-radius: 8px;
 }
 
 .status-options {
@@ -454,66 +415,77 @@ button:disabled {
 .status-options label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
+}
+
+/* ---------- Efeitos e modal (mantidos do styles.css antigo) ---------- */
+.container-atendimento .input-idade {
+  text-align: center;
+}
+
+.container-atendimento .iconPendente:hover,
+.container-atendimento #icon-dolar:hover {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}
+
+.table-coleta {
+  font-size: 14px;
+}
+
+.table-coleta thead {
+  background: #d1d5db;
+}
+
+.table-coleta tbody tr:hover {
+  background: #f9fafb;
+}
+
+.col-check input[type="checkbox"] {
+  transform: scale(1.7);
 }
 
 .status-options input[type="radio"] {
   transform: scale(1.3);
 }
 
+.status-box p {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
 
+/* mantém o botão acima de elementos sobrepostos */
+.container-atendimento .title-btn .remove {
+  position: relative;
+  z-index: 10;
+}
 
-
-@media (max-width: 1000px) {
-  .container-atendimento {
-    flex-direction: column;
-    align-items: center;
+/* ---------- Telas menores ---------- */
+@media (max-width: 1100px) {
+  .container.container-atendimento {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .pagamento-container {
-    bottom: 0;
-    left: 0;
-    right: 0;
+  .container-atendimento .pagamento-container {
+    position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .container.container-atendimento {
+    padding: 12px;
+  }
+
+  .container-atendimento .linha-medico-button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .container-atendimento .filtro-exames .input-filtro-codigo {
+    width: 100px;
+  }
+
+  .container-atendimento .btn-submit {
     width: 100%;
-    border-radius: 0;
-    padding: 10px 16px;
-    background-color: #fff;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    /* Permite quebrar em múltiplas linhas */
-    gap: 1rem;
-    z-index: 999;
-    height: auto;
-    align-items: center;
-  }
-
-  .pagamento-container h2 {
-    width: 100%;
-    text-align: center;
-  }
-
-  .pagamento-container>.form-group {
-    flex: 1 1 48%;
-    /* Ajustado para no máximo 2 inputs lado a lado */
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 150px;
-  }
-
-
-  .btn-baixa {
-    height: 42px;
-    align-self: flex-start;
-    min-width: 150px;
-  }
-
-
-  #error {
-    font-size: 0.7rem;
-    color: red;
   }
 }
