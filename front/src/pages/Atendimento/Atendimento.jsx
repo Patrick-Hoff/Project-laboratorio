@@ -16,7 +16,7 @@ import './styles.css';
 
 import { useCriarAtendimento } from '../../hooks/atendimentos/useCriarAtendimento';
 import { useEditarAtendimento } from '../../hooks/atendimentos/useEditarAtendimento';
-
+import { usePacientes } from '../../hooks/pacientes/usePacientes';
 
 import { useDebounce } from 'use-debounce';
 
@@ -62,7 +62,6 @@ function Atendimento() {
         idade: '',
         nascimento: ''
     });
-    const [pacientes, setPacientes] = useState([]);
     const [searchPaciente, setSearchPaciente] = useState({
         id: '',
         nome: ''
@@ -160,21 +159,20 @@ function Atendimento() {
     const { mutate: deletarExameAtt } = useDeletarExameAtt();
 
 
-    const carregarPacientes = async () => {
-        try {
-            const res = await api.get('/pacientes', {
-                params: {
-                    page: 1,
-                    limit: 10,
-                    searchId: debouncedBuscaPaciente.id,
-                    searchNome: debouncedBuscaPaciente.nome,
-                }
-            });
-            setPacientes(res.data.data);
-        } catch (err) {
-            console.error(err);
-        }
-    };
+    // Listar pacientes
+    const {
+        data: pacienteData,
+        isLoading,
+        error: errorBuscarPacientes
+    } = usePacientes({
+        page: 1,
+        limit: 10,
+        searchId: debouncedBuscaPaciente.id,
+        searchNome: debouncedBuscaPaciente.nome,
+    });
+
+    const pacientes = pacienteData?.data ?? [];
+    const total = pacienteData?.total ?? [];
 
     const carregarExamesPaciente = async () => {
         try {
@@ -530,13 +528,6 @@ function Atendimento() {
             }
         })
     }
-
-
-    useEffect(() => {
-        if (modalShow) carregarPacientes();
-    }, [modalShow, debouncedBuscaPaciente]);
-
-
 
     // Pagamento
     const handlePayment = async () => {
@@ -998,6 +989,7 @@ function Atendimento() {
                 show={modalShow}
                 onClose={() => setModalShow(false)}
                 title="Selecionar Paciente"
+                size="xl"
             >
                 <div className="mb-3 d-flex gap-3">
                     <input
@@ -1026,27 +1018,47 @@ function Atendimento() {
                             <th>ID</th>
                             <th>Nome</th>
                             <th>Data Nasc.</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        {pacientes.map((p) => (
-                            <tr key={p.id}>
-                                <td>{p.id}</td>
-                                <td>{p.nome}</td>
-                                <td>{formatarDataBR(p.idade)}</td>
-                                <td>
-                                    <Button
-                                        variant="success"
-                                        onClick={() => handleSelecionarPaciente(p)}
-                                    >
-                                        Selecionar
-                                    </Button>
+                        {isLoading ? (
+                            <tr>
+                                <td colSpan="4" className="text-center">
+                                    Carregando pacientes...
                                 </td>
                             </tr>
-                        ))}
+                        ) : errorBuscarPacientes ? (
+                            <tr>
+                                <td colSpan="4" className="text-center">
+                                    Erro ao carregar pacientes: {error.message}
+                                </td>
+                            </tr>
+                        ) : pacientes.length > 0 ? (
+                            pacientes.map((p) => (
+                                <tr key={p.id}>
+                                    <td>{p.id}</td>
+                                    <td>{p.nome}</td>
+                                    <td>{formatarDataBR(p.idade)}</td>
+                                    <td>
+                                        <Button
+                                            variant="success"
+                                            onClick={() => handleSelecionarPaciente(p)}
+                                        >
+                                            Selecionar
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="4" className="text-center">
+                                    Nenhum paciente encontrado.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
-
             </GenericModal>
 
             {/* Modal de Status dos Exames */}
