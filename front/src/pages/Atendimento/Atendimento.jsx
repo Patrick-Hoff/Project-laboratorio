@@ -502,7 +502,7 @@ function Atendimento() {
 
 
     function handleDelete(id_primary) {
-        deletarExameAtt({id_primary, id}, {
+        deletarExameAtt({ id_primary, id }, {
             onSuccess: () => {
                 toast.success('Exame deletado com sucesso!')
                 carregarExamesPaciente()
@@ -517,9 +517,15 @@ function Atendimento() {
         deletarAtendimento(id_att, {
             onSuccess: () => {
                 navigate('/atendimentos')
-            }, onError: (error) => {
-                if (error.response.status === 500) {
-                    toast.info('Não é possivel deletar atendimento que contenha exames cadastrados.')
+            },
+            onError: (error) => {
+                const mensagem = error.response?.data?.message
+                    || 'Não foi possível apagar o atendimento.'
+
+                if (error.response?.status === 409) {
+                    toast.info(mensagem)
+                } else {
+                    toast.error(mensagem)
                 }
             }
         })

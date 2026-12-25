@@ -103,11 +103,25 @@ export const updateAtendimento = (req, res) => {
 export const deleteAtendimento = (req, res) => {
     const q = 'DELETE FROM atendimentos WHERE `id` = ?'
 
-    db.query(q, [req.params.id], (err) => {
+    db.query(q, [req.params.id], (err, result) => {
         if (err) {
             console.log('Erro ao deletar atendimento: ', err)
-            return res.status(500).json(err)
+
+            if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+                const message = err.sqlMessage.includes('fk_pagamento_atendimento')
+                    ? 'Não é possível apagar: o atendimento possui pagamentos registrados.'
+                    : 'Não é possível apagar: o atendimento possui exames. Remova os exames primeiro.'
+
+                return res.status(409).json({ message })
+            }
+
+            return res.status(500).json({ message: 'Erro ao deletar atendimento.' })
         }
-        return res.status(200).json('Atendimento deletado com sucesso.')
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Atendimento não encontrado.' })
+        }
+
+        return res.status(200).json({ message: 'Atendimento deletado com sucesso.' })
     })
 }
