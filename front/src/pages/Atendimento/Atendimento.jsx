@@ -218,6 +218,10 @@ function Atendimento() {
 
         } catch (err) {
             console.error(err);
+
+            if (err.response?.status === 404) {
+                navigate('/nao-encontrado', { replace: true });
+            }
         }
     };
 

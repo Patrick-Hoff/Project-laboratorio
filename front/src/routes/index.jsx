@@ -16,6 +16,7 @@ import AtendimentoFinanceiro from '../pages/AtendimentoFinanceiro/AtendimentoFin
 import Medico from '../pages/Medico/Medico'
 import Convenio from '../pages/Convenio/Convenio'
 import ExameConvenio from '../pages/ExameConvenio/ExameConvenio'
+import Erro from '../pages/Erro/Erro'
 
 
 function RoutesApp() {
@@ -38,6 +39,7 @@ function RoutesApp() {
             <Route path='/Medico' element={<ProtectedRoute><Medico /></ProtectedRoute>} />
             <Route path='/Convenios' element={<ProtectedRoute><Convenio /></ProtectedRoute>} />
             <Route path='/valor-exame' element={<ProtectedRoute><ExameConvenio /></ProtectedRoute>} />
+            <Route path='/*' element={<Erro />} />
         </Routes>
     )
 }

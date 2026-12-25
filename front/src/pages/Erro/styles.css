@@ -1,0 +1,46 @@
+.pagina-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 70vh;
+  padding: 24px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+.pagina-erro-codigo {
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: bold;
+  line-height: 1;
+  color: #007bff;
+}
+
+.pagina-erro h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #1f2937;
+}
+
+.pagina-erro p {
+  max-width: 420px;
+  margin: 0;
+  color: #6b7280;
+}
+
+.pagina-erro-botao {
+  margin-top: 12px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #007bff;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.pagina-erro-botao:hover {
+  background: #0056b3;
+  color: #fff;
+}
